@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Semester at BEA · IVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+/* VOICE: warm, organized, confident
+   IDEA: a semester planner that fills in month by month
+   PICTURE: calendar on the left, a "this month" detail card on the right, then a shared exec calendar
+   COLOUR and TYPE: BEA blue and navy on pale grey; event types green, orange, blue, grey; Plus Jakarta Sans
+   LAYOUT: fixed 16:9 stage scaled to the screen, header on top, two panels below */
+:root{--navy:#141A33;--blue:#2F4BE0;--ice:#E9EDFF;--land:#F4F6FB;--soft:#4A5270;--soc:#17925A;--com:#D9701A;--pro:#2F4BE0;--ops:#5B6478}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0F22;overflow:hidden;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:var(--navy)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--land);overflow:hidden;border-radius:8px;cursor:pointer;user-select:none}
+.hd{position:absolute;left:80px;top:46px;right:300px}
+.hd .k{color:var(--blue);font-weight:800;font-size:22px}
+.hd h1{margin:6px 0 0;font-size:50px;line-height:1.08}
+.hd .sub{font-size:22px;color:var(--soft);margin-top:8px}
+.lgd{position:absolute;right:80px;top:56px;display:flex;flex-direction:column;gap:8px;font-size:17px;font-weight:600;color:var(--soft)}
+.lgd span{display:flex;align-items:center;gap:8px}.lgd i{width:12px;height:12px;border-radius:50%}
+.cal{position:absolute;left:80px;top:230px;width:640px;height:630px;display:flex;flex-direction:column;gap:12px}
+.row{flex:1;display:flex;gap:16px;align-items:center;background:#fff;border-radius:20px;padding:0 20px;box-shadow:0 4px 16px rgba(20,26,51,.06);opacity:.4;transition:opacity .5s,box-shadow .5s,transform .5s}
+.row.on{opacity:1}
+.row.now{box-shadow:0 0 0 4px var(--blue),0 10px 28px rgba(47,75,224,.18);transform:translateX(8px)}
+.row .m{flex:none;width:58px;font-weight:800;font-size:22px;color:var(--soft)}
+.row.on .m{color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--land);border-radius:999px;padding:7px 14px;font-size:17px;font-weight:600;opacity:0;transform:scale(.8);transition:opacity .4s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.row.on .chip{opacity:1;transform:none}
+.row.on .chip:nth-child(2){transition-delay:.15s}.row.on .chip:nth-child(3){transition-delay:.3s}
+.chip i{width:11px;height:11px;border-radius:50%;flex:none}
+.ph{margin-left:auto;white-space:nowrap;font-size:17px;color:#A3AAC2;font-style:italic}
+.row.on .ph{display:none}
+.det{position:absolute;left:760px;top:230px;width:760px;height:630px;background:#fff;border-radius:24px;box-shadow:0 6px 22px rgba(20,26,51,.08);padding:30px 34px;overflow:hidden}
+.det .mo{font-size:16px;font-weight:800;color:var(--soft)}
+.det .mn{font-size:54px;font-weight:800;line-height:1;margin:4px 0 20px;color:var(--navy)}
+.ev{display:flex;gap:18px;padding:16px 0;border-top:1px solid #E7EAF2;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .45s}
+.det.show .ev{opacity:1;transform:none}
+.det.show .ev:nth-child(2){transition-delay:.15s}.det.show .ev:nth-child(3){transition-delay:.3s}
+.ev .tg{flex:none;width:168px;height:30px;border-radius:999px;color:#fff;font-size:14px;font-weight:800;display:grid;place-items:center;margin-top:3px}
+.ev b{display:block;font-size:25px;margin-bottom:4px}
+.ev span{font-size:19px;color:var(--soft);line-height:1.42}
+.det .empty{font-size:22px;color:var(--soft);line-height:1.5}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 110px;opacity:0;pointer-events:none;transition:opacity .5s;z-index:10}
+.ov.on{opacity:1}
+.title{background:var(--navy);color:#fff}
+.title .k{color:#9DB0FF;font-weight:800;font-size:26px}
+.title h1{font-size:88px;line-height:1.04;margin:16px 0 22px;max-width:1150px}
+.title .s{font-size:28px;color:#C9D1F2}
+.title .go{position:absolute;right:120px;bottom:80px;font-size:20px;color:#8F9AC4}
+.title .mini{position:absolute;right:120px;top:110px;display:grid;grid-template-columns:repeat(7,34px);gap:8px}
+.title .mini i{width:34px;height:34px;border-radius:8px;background:#232C52}
+.ops{background:var(--land)}
+.ops .k,.ticks .k{color:var(--blue);font-weight:800;font-size:24px}
+.ops h1,.ticks h1{font-size:54px;line-height:1.08;margin:8px 0 30px}
+.opsw{display:flex;gap:34px;align-items:stretch}
+.opl{flex:0 0 470px;display:flex;flex-direction:column;gap:14px}
+.op{display:flex;gap:16px;align-items:flex-start;background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 4px 16px rgba(20,26,51,.06);opacity:0;transform:translateX(-16px);transition:opacity .4s,transform .45s}
+.ops.on .op{opacity:1;transform:none}
+.op .no{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ice);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:18px}
+.op b{display:block;font-size:22px}.op span{font-size:18px;color:var(--soft)}
+.wk{flex:1;background:#fff;border-radius:22px;box-shadow:0 6px 22px rgba(20,26,51,.08);padding:20px 22px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:auto 1fr;gap:10px}
+.wk .dh{font-weight:800;font-size:17px;color:var(--soft);text-align:center;padding-bottom:6px;border-bottom:1px solid #E7EAF2}
+.wk .col{display:flex;flex-direction:column;gap:10px}
+.blk{border-radius:12px;padding:12px 12px;font-size:17px;line-height:1.3;color:#fff;opacity:0;transform:scale(.9);transition:opacity .4s,transform .45s}
+.ops.on .blk{opacity:1;transform:none}
+.blk small{display:block;font-size:13px;font-weight:800;opacity:.85;margin-bottom:2px}
+.tix{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.ticks{background:var(--land)}
+.tk{display:flex;background:#fff;border-radius:18px;box-shadow:0 6px 20px rgba(20,26,51,.08);overflow:hidden;opacity:0;transform:translateY(18px) rotate(-1deg);transition:opacity .45s,transform .55s cubic-bezier(.2,1.3,.4,1)}
+.ticks.on .tk{opacity:1;transform:none}
+.tk .stub{flex:none;width:92px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:18px;border-left:3px dashed #fff}
+.tk .bd{padding:20px 22px}
+.tk .bd small{font-size:15px;font-weight:800;color:var(--blue)}
+.tk .bd b{display:block;font-size:25px;margin:2px 0 6px}
+.tk .bd span{font-size:18px;color:var(--soft);line-height:1.4}
+.tk.next .stub{background:var(--soc)}
+.dots{position:absolute;left:80px;bottom:22px;display:flex;gap:8px;z-index:11}
+.dots i{width:10px;height:10px;border-radius:50%;background:#D3D8E6}.dots i.on{background:var(--blue)}
+#notes{position:absolute;right:20px;bottom:20px;width:560px;background:rgba(11,15,34,.94);color:#fff;font-size:21px;line-height:1.45;padding:20px 24px;border-radius:16px;z-index:30;display:none}
+#notes.on{display:block}
+#notes b{color:#9DB0FF;font-size:16px;display:block;margin-bottom:6px}
+.pbs{background:var(--land)}
+.pbs .k{color:var(--blue);font-weight:800;font-size:24px}
+.pbs h1{font-size:54px;line-height:1.08;margin:8px 0 30px}
+.pbg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pb{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 4px 16px rgba(20,26,51,.06);opacity:0;transform:translateY(14px);transition:opacity .4s,transform .45s;display:flex;flex-direction:column}
+.pbs.on .pb{opacity:1;transform:none}
+.pb .ht{font-size:24px;font-weight:800;line-height:1.2;margin-bottom:8px}
+.pb span{display:block;font-size:18px;color:var(--soft);line-height:1.42;flex:1}
+.pb i{font-style:normal;align-self:flex-start;margin-top:14px;background:var(--ice);color:var(--blue);font-weight:800;font-size:15px;padding:6px 12px;border-radius:999px}
+.pbk{flex:1;background:#fff;border-radius:22px;box-shadow:0 6px 22px rgba(20,26,51,.08);padding:24px 28px}
+.pt{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:16px;border-bottom:1px solid #E7EAF2}
+.pt small{display:block;font-size:14px;font-weight:800;color:var(--blue)}
+.pt b{display:block;font-size:32px}
+.qw{text-align:right}.qw small{color:var(--soft)}
+.strip{display:flex;gap:4px;margin:6px 0}
+.strip i{width:18px;height:22px;border-radius:4px}
+i.q{background:#BFE6D1}i.b{background:#F3C9A3}
+.sl{display:flex;gap:12px;justify-content:flex-end;font-size:13px;color:var(--soft)}
+.sl span{display:flex;align-items:center;gap:5px}.sl i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.psg{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin-top:18px}
+.ps{display:flex;gap:12px;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .45s}
+.ops.on .ps{opacity:1;transform:none}
+.ps .pn{flex:none;width:30px;height:30px;border-radius:8px;background:var(--ice);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:15px}
+.ps b{display:block;font-size:19px}
+.ps span{display:block;font-size:16px;color:var(--soft);line-height:1.35}
+.qa{background:var(--navy);color:#fff;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 120px}
+.qa .k{color:#9DB0FF;font-weight:800;font-size:28px}
+.qa h1{font-size:150px;line-height:1;margin:14px 0 26px;letter-spacing:-2px}
+.qa .s{font-size:30px;color:#C9D1F2}
+.qa .qm{position:absolute;right:120px;top:50%;transform:translateY(-50%);width:300px;height:300px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:190px;font-weight:800;color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="hd"><div class="k" id="hk"></div><h1 id="hh"></h1><div class="sub" id="hs"></div></div>
+  <div class="lgd"><span><i style="background:var(--soc)"></i>Social</span><span><i style="background:var(--com)"></i>Community</span><span><i style="background:var(--pro)"></i>Professional</span><span><i style="background:var(--ops)"></i>Behind the scenes</span></div>
+  <div class="cal" id="cal"></div>
+  <div class="det" id="det"></div>
+
+  <div class="ov title" id="o-title">
+    <div class="mini" id="mini"></div>
+    <div class="k">BEA elections · IVP</div>
+    <h1>A semester at BEA, planned on day one.</h1>
+    <div class="s">My plan as IVP</div>
+    <div class="go">→ or click: next · ← back · N notes · F full screen · Esc restart</div>
+  </div>
+
+  <div class="ov ops" id="o-ops">
+    <div class="k">Behind the scenes</div>
+    <h1>And keeping it all running smoothly.</h1>
+    <div class="opsw">
+      <div class="opl">
+        <div class="op"><div class="no">1</div><div><b>A checklist for every event</b><span>Room, food, budget and promotion, sorted a month out.</span></div></div>
+        <div class="op" style="transition-delay:.15s"><div class="no">2</div><div><b>Every event has an owner</b><span>One person accountable for each piece, so nothing falls through.</span></div></div>
+        <div class="op" style="transition-delay:.3s"><div class="no">3</div><div><b>Reminders a week ahead</b><span>Rooms, food and promotion sorted before it’s a rush.</span></div></div>
+        <div class="op" style="transition-delay:.45s"><div class="no">4</div><div><b>No clashes</b><span>Everything checked against BEA’s calendar before it’s booked, so socials, recruitment and division events never land on the same night.</span></div></div>
+      </div>
+      <div class="pbk"><div class="pt"><div><small>One doc for everything</small><b>The IVP playbook</b></div><div class="qw"><small>Example: quiet weeks</small><div class="strip"><i class="q"></i><i class="q"></i><i class="b"></i><i class="q"></i><i class="q"></i><i class="b"></i><i class="b"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="b"></i><i class="b"></i><i class="q"></i><i class="q"></i><i class="b"></i><i class="b"></i></div><div class="sl"><span><i class="q"></i>Quieter</span><span><i class="b"></i>Busy</span></div></div></div><div class="psg"><div class="ps" style="transition-delay:0.40s"><div class="pn">1</div><div><b>Quiet weeks</b><span>When members are least busy, from availability polls, with midterms, recruitment and finals marked.</span></div></div><div class="ps" style="transition-delay:0.52s"><div class="pn">2</div><div><b>Spaces for socials</b><span>Campus rooms and outdoor spots, how many people each fits, and how to book them.</span></div></div><div class="ps" style="transition-delay:0.64s"><div class="pn">3</div><div><b>Food and vendors</b><span>Go-to places, contacts and what we ordered last time.</span></div></div><div class="ps" style="transition-delay:0.76s"><div class="pn">4</div><div><b>Budgets</b><span>What past events cost, set with VP Finance.</span></div></div><div class="ps" style="transition-delay:0.88s"><div class="pn">5</div><div><b>Past events</b><span>Turnout and feedback from every event, so we repeat what worked.</span></div></div><div class="ps" style="transition-delay:1.00s"><div class="pn">6</div><div><b>Checklists and templates</b><span>Run-of-show, promo posts and sign-up forms, ready to copy.</span></div></div></div></div>
+    </div>
+  </div>
+
+  <div class="ov pbs" id="o-pbs">
+    <div class="k">Problem solving</div>
+    <h1>When things get messy, here’s how I’d handle it.</h1>
+    <div class="pbg"><div class="pb" style="transition-delay:0.00s"><div class="ht">Turnout is low</div><span>A quick availability poll before picking dates, promotion with VP Marketing, and a reminder the day before.</span></div><div class="pb" style="transition-delay:0.12s"><div class="ht">Events clash with midterms or recruitment</div><span>Every date checked against midterm season and BEA’s calendar before anything is booked.</span></div><div class="pb" style="transition-delay:0.24s"><div class="ht">The budget gets tight</div><span>Per-event budgets set with VP Finance at the start, and free campus spaces and potlucks when money is short.</span></div><div class="pb" style="transition-delay:0.36s"><div class="ht">A room or vendor falls through</div><span>Book early, confirm a week before, and keep a backup room for every event.</span></div><div class="pb" style="transition-delay:0.48s"><div class="ht">New members stick to who they know</div><span>Mixed teams and a built-in icebreaker at every event, so no one stays in their comfort zone.</span></div><div class="pb" style="transition-delay:0.60s"><div class="ht">Exec gets stretched in busy weeks</div><span>Members can co-lead events, every task has one owner, and the IVP playbook keeps everyone on the same page.</span></div></div>
+  </div>
+  <div class="ov ticks" id="o-ticks">
+    <div class="k">Why me</div>
+    <h1>I’ve run events like these before.</h1>
+    <div class="tix">
+      <div class="tk"><div class="stub">2023–24</div><div class="bd"><small>Head Girl</small><b>Student body</b><span>Ran initiatives across inter- and intra-school programs and raised participation.</span></div></div>
+      <div class="tk" style="transition-delay:.15s"><div class="stub">2023 –</div><div class="bd"><small>Founder</small><b>Nritya Jyoti</b><span>Organized public performances and secured a Red Cross Society partnership.</span></div></div>
+      <div class="tk" style="transition-delay:.3s"><div class="stub">2024</div><div class="bd"><small>Founder’s office intern</small><b>Annual showcase</b><span>Built the marketing strategy for a dance academy’s flagship showcase and raised $1,500+ in sponsorships.</span></div></div>
+      <div class="tk" style="transition-delay:.45s"><div class="stub">2025 –</div><div class="bd"><small>UEA Marketing Officer</small><b>Event merch</b><span>Own merch ordering and distribution for association events, end to end.</span></div></div>
+      <div class="tk" style="transition-delay:.6s"><div class="stub">BEA</div><div class="bd"><small>Research · Marketing · Consulting</small><b>Three corners of BEA</b><span>I’ve been part of more than one team here, so I know what each one needs.</span></div></div>
+      <div class="tk next" style="transition-delay:.75s"><div class="stub">2027</div><div class="bd"><small>Next event</small><b>IVP</b><span>A semester people want to show up for.</span></div></div>
+    </div>
+  </div>
+  <div class="ov qa" id="o-qa"><div class="qm">?</div><div class="k">Thank you</div><h1>Questions?</h1><div class="s">IVP · BEA elections</div></div>
+  <div class="dots" id="dots"></div>
+  <div id="notes"><b>Speaker notes</b><span id="nt"></span></div>
+</div>
+
+<script>
+{
+const TC={soc:['#17925A','Social'],com:['#D9701A','Community'],pro:['#2F4BE0','Professional'],ops:['#5B6478','Behind the scenes']};
+const MONTHS=[
+  {m:'Feb',full:'February',ev:[
+    ['soc','Welcome night','Right after decisions: a scavenger hunt around campus just for new members, then a social with everyone.'],
+    ['com','Big-little weeks','Each week, a new small group of older-member heads and new members who hang out that week, from food runs to puppy yoga.'],
+    ['pro','Alumni panel','BEA alumni in consulting, tech, research and grad school share how they got there.']]},
+  {m:'Mar',full:'March',ev:[
+    ['com','Big-little reveal','The weeks build up to one big reveal night.'],
+    ['soc','Potluck from home','Everyone brings a dish from their culture or hometown.'],
+    ['pro','Internship recap night','Members who interned share how they got the role and what the interviews were like.']]},
+  {m:'Apr',full:'April',ev:[
+    ['com','Big-little family challenges','After the reveal, each family takes on fun challenges together, like a photo scavenger hunt or a cook-off, earning points toward a winning family at the end of the semester.'],
+    ['soc','Econ game night','A prisoner’s dilemma tournament and an auction night. We play first, then reveal the economics.'],
+    ['pro','Mock interview night','Practice case, product and research interviews, with quick feedback from older members.']]},
+  {m:'May',full:'May',ev:[
+    ['pro','Skill swap night','20-minute stations where members teach each other R, Excel, SQL or Figma.'],
+    ['com','Finals care packages','Snacks and notes for every member, packed together before finals.'],
+    ['ops','Feedback for next semester','One-question feedback after every event, so next semester is even better.']]}
+];
+const STEPS=[
+  {ov:'title',m:0,n:'Hi everyone, I’m running for IVP. I want to show you what one semester at BEA could look like, planned on day one.'},
+  {k:'February',h:'Welcome the new class.',s:'A welcome night, big-little weeks, and our first alumni panel.',m:1,n:'February. Right after decisions, a welcome night: a scavenger hunt around campus just for the new class, so they get to know each other, then a social with everyone. Then big-little weeks: every week, a new small group of older-member heads and new members hangs out together, from food runs to puppy yoga. My dance team, Azaad, does this, and people loved it. And our first professional event: an alumni panel.'},
+  {k:'March',h:'Grow together.',s:'Big-little reveal, a potluck from home, and an internship recap night.',m:2,n:'March: big-little reveal night. A potluck where everyone brings food from home. And an internship recap night, where members share how they got their roles.'},
+  {k:'April',h:'Compete as families, and play some econ.',s:'Family challenges, an econ game night, and mock interviews.',m:3,n:'April: big-little families take on challenges together, like a photo scavenger hunt or a cook-off, earning points toward a winning family. An econ game night, with a prisoner’s dilemma tournament and an auction, where we play first and reveal the economics after. And a mock interview night.'},
+  {k:'May',h:'Finish strong, together.',s:'A skill swap night, finals care packages, and feedback for next semester.',m:4,n:'May: a skill swap night, where members teach each other R, Excel, SQL or Figma. Care packages for finals that we pack together. And one-question feedback after every event, so next semester is even better.'},
+  {ov:'ops',m:4,n:'But IVP isn’t just the fun stuff. It’s juggling everything and making sure it runs smoothly. Every event gets a checklist, sorted a month out, every piece has an owner, and reminders go out a week ahead. And I’d build the IVP playbook: one doc with everything event planning needs. Which weeks members are least busy, which spaces we can use for socials and how to book them, food and vendors, budgets, how past events went, and ready-to-copy templates. So every event is easier than the last, and the next IVP starts with all of it.'},
+  {ov:'pbs',m:4,n:'And when things get messy, here’s how I’d handle it. If turnout is low: an availability poll before picking dates, promotion with VP Marketing, and a reminder the day before. If events clash with midterms or recruitment: every date gets checked first. If the budget gets tight: per-event budgets with VP Finance, and free campus spaces when money is short. If a room falls through: book early and keep a backup. If new members stick to who they know: mixed teams and an icebreaker at every event. And if exec gets stretched: members can co-lead events, and every task has one owner, all tracked in the IVP playbook.'},
+  {ov:'ticks',m:4,n:'Why me? I’ve run events like these before. As Head Girl I ran student-body initiatives and raised participation. I founded Nritya Jyoti and organized public performances. I built the marketing for a flagship dance showcase and raised over 1,500 dollars in sponsorships. At UEA I run event merch. And in BEA I’ve been on research, marketing and consulting. I’d love to give BEA a semester people want to show up for. Happy to take questions.'},
+  {ov:'qa',m:4,n:'Thank you! Happy to take any questions.'}
+];
+const cal=document.getElementById('cal');
+cal.innerHTML=MONTHS.map(o=>`<div class="row"><div class="m">${o.m}</div><div class="chips">${o.ev.map(([t,x])=>`<div class="chip"><i style="background:${TC[t][0]}"></i>${x}</div>`).join('')}</div><div class="ph">to be planned</div></div>`).join('');
+const rows=[...cal.children];
+document.getElementById('mini').innerHTML=Array.from({length:35},(_,i)=>{const c={3:'#17925A',9:'#D9701A',12:'#2F4BE0',17:'#2F4BE0',22:'#D9701A',26:'#2F4BE0',31:'#17925A'}[i];return `<i style="${c?'background:'+c:''}"></i>`}).join('');
+document.getElementById('dots').innerHTML=STEPS.map(()=>'<i></i>').join('');
+const det=document.getElementById('det');
+const stage=document.getElementById('stage');let step=0;
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+function render(){
+  const st=STEPS[step];
+  document.getElementById('hk').textContent=st.k||'';document.getElementById('hh').textContent=st.h||'';document.getElementById('hs').textContent=st.s||'';
+  rows.forEach((r,i)=>{r.classList.toggle('on',i<st.m);r.classList.toggle('now',i===st.m-1&&!st.ov);});
+  det.classList.remove('show');
+  if(st.m>0){const o=MONTHS[st.m-1];det.innerHTML=`<div class="mo">This month</div><div class="mn">${o.full}</div><div>${o.ev.map(([t,x,d])=>`<div class="ev"><div class="tg" style="background:${TC[t][0]}">${TC[t][1]}</div><div><b>${x}</b><span>${d}</span></div></div>`).join('')}</div>`;}
+  else det.innerHTML='';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>det.classList.add('show')));
+  for(const id of ['title','ops','pbs','ticks','qa'])document.getElementById('o-'+id).classList.toggle('on',st.ov===id);
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.className=i<=step?'on':'');
+  document.getElementById('nt').textContent=`(${step+1}/${STEPS.length}) `+st.n;
+}
+function next(){if(step<STEPS.length-1){step++;render();}}
+function prev(){if(step>0){step--;render();}}
+function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{});}catch(e){}}
+stage.addEventListener('click',next);
+addEventListener('keydown',e=>{const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev();}
+  else if(k==='Escape'){step=0;render();}
+  else if(k==='n'||k==='N')document.getElementById('notes').classList.toggle('on');
+  else if(k==='f'||k==='F')fs();});
+render();
+}
+</script>
+</body>
+</html>

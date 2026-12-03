@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applicant X’s Route to BEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+/* VOICE: playful but sharp, a campaign told as a story
+   IDEA: a maps app showing Applicant X's journey through BEA
+   PICTURE: an illustrated city map where Applicant X walks, roads turn red then green
+   COLOUR and TYPE: BEA blue and navy on pale map grey, red for problems, green for fixes; Plus Jakarta Sans
+   LAYOUT: fixed 16:9 stage scaled to the screen, map above, caption bar below */
+:root{--navy:#141A33;--blue:#2F4BE0;--ice:#E9EDFF;--land:#F7F8FB;--block:#E5E9F1;--park:#D6ECDD;--red:#C2610C;--green:#17925A;--soft:#4A5270}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0F22;overflow:hidden;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:var(--navy)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--land);overflow:hidden;border-radius:8px;transform-origin:center;cursor:pointer;user-select:none}
+.world{position:absolute;inset:0;display:none}
+.world.on{display:block}
+svg.map{position:absolute;left:0;top:0;width:1600px;height:760px}
+.road-case{stroke:#fff;stroke-width:28;stroke-linecap:round;fill:none}
+.road{stroke-width:13;stroke-linecap:round;fill:none;stroke:#B9C0D4;transition:stroke .6s}
+.road.blue{stroke:var(--blue)}.road.red{stroke:var(--red)}.road.green{stroke:var(--green)}
+.road.dash{stroke-dasharray:2 26;stroke-width:12}
+.lbl,.pill,.banner{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.lbl{background:#fff;border-radius:999px;padding:6px 16px;font-weight:600;font-size:20px;box-shadow:0 2px 8px rgba(20,26,51,.12)}
+.pill{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:22px;padding:10px 20px;border-radius:999px;box-shadow:0 6px 18px rgba(20,26,51,.22);opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .4s,transform .45s cubic-bezier(.2,1.4,.4,1),background .4s}
+.pill.warn,.pill.fix{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.pill.warn{background:var(--red)}.pill.fix{background:var(--green)}
+.pill svg{width:22px;height:22px;flex:none}
+.pill .ic-fix{display:none}.pill.fix .ic-fix{display:block}.pill.fix .ic-warn{display:none}
+.maya{position:absolute;left:0;top:0;width:64px;height:96px;z-index:5;pointer-events:none}
+.maya .tag{white-space:nowrap;position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:800;font-size:18px;padding:3px 12px;border-radius:999px}
+.maya svg{width:64px;height:96px;animation:bob 1.6s ease-in-out infinite}
+.maya.walk svg{animation:bob .35s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.dot{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform 1.4s cubic-bezier(.4,0,.2,1);z-index:3}
+.cap{position:absolute;left:40px;right:40px;bottom:26px;height:118px;background:#fff;border-radius:22px;box-shadow:0 8px 30px rgba(20,26,51,.14);padding:18px 30px;display:flex;align-items:center;gap:28px}
+.cap .num{flex:none;width:64px;height:64px;border-radius:50%;background:var(--ice);color:var(--blue);display:grid;place-items:center}
+.cap .num svg{width:34px;height:34px}
+.cap .txt{flex:1}
+.cap .k{color:var(--blue);font-weight:800;font-size:18px}
+.cap .t{font-weight:800;font-size:32px;line-height:1.15}
+.cap .b{color:var(--soft);font-size:20px;margin-top:2px}
+.cap.red .k{color:var(--red)}.cap.red .num{background:#FCEBDB;color:var(--red)}
+.cap.green .k{color:var(--green)}.cap.green .num{background:#E1F4EA;color:var(--green)}
+.dots{flex:none;display:flex;gap:8px}
+.dots i{width:11px;height:11px;border-radius:50%;background:#D3D8E6}.dots i.on{background:var(--blue)}
+.banner{left:800px;top:70px;background:var(--green);color:#fff;font-size:30px;font-weight:800;padding:16px 34px;border-radius:999px;box-shadow:0 10px 30px rgba(23,146,90,.35);opacity:0;transform:translate(-50%,-80%);transition:.5s}
+.banner.on{opacity:1;transform:translate(-50%,-50%)}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s;z-index:10}
+.overlay.on{opacity:1}
+.title{background:var(--navy);color:#fff;flex-direction:column;align-items:flex-start;padding:0 140px}
+.title .k{color:#9DB0FF;font-weight:800;font-size:26px}
+.title h1{font-size:84px;line-height:1.05;margin:18px 0 26px;max-width:1250px;text-wrap:balance}
+.title .n{font-size:28px;color:#C9D1F2}
+.title .go{position:absolute;right:120px;bottom:90px;font-size:22px;color:#9DB0FF}
+.title .ring{position:absolute;right:130px;top:120px;width:220px;height:220px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.dim{background:rgba(20,26,51,.62);gap:44px;flex-direction:column}
+.cards{display:flex;align-items:center;gap:40px}
+.card{width:400px;background:#fff;border-radius:30px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);transform:translateY(30px);transition:transform .6s cubic-bezier(.2,1.3,.4,1)}
+.overlay.on .card{transform:none}
+.card .hd{height:180px;display:grid;place-items:center}
+.card .bd{padding:24px 30px 30px}
+.card h2{margin:0;font-size:34px}
+.card .sub{color:var(--soft);font-size:19px;margin:2px 0 16px}
+.card .q{background:var(--land);border-radius:14px;padding:12px 16px;margin-top:10px;font-size:19px}
+.card .q b{display:block;font-size:15px;color:var(--blue)}
+.heart{width:130px;height:130px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.heart svg{width:70px;height:70px}
+.heart path{fill:none;stroke:#E5484D;stroke-width:3;transition:fill .5s}
+.full .heart path{fill:#E5484D}
+.full .heart{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.mtxt{color:#fff;font-size:44px;font-weight:800;text-align:center}
+.mtxt small{display:block;font-size:24px;font-weight:600;color:#C9D1F2;margin-top:8px}
+s{color:var(--soft)}
+.found{color:var(--green);font-weight:800}
+.region{rx:28}
+#home{display:none!important;position:absolute;inset:0;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 140px;z-index:20}
+#home h1{font-size:76px;margin:0 0 14px}
+#home p{font-size:26px;color:#C9D1F2;margin:0 0 50px}
+#home .btns{display:flex;gap:30px}
+#home button{font:inherit;font-size:28px;font-weight:800;padding:30px 40px;border-radius:24px;border:0;background:#fff;color:var(--navy);cursor:pointer;text-align:left;min-width:520px}
+#home button span{display:block;font-size:20px;font-weight:600;color:var(--blue);margin-bottom:6px}
+#home button:hover,#home button:focus-visible{outline:4px solid #9DB0FF}
+#home .help{position:absolute;bottom:60px;left:140px;font-size:19px;color:#8F9AC4}
+#notes{position:absolute;right:20px;top:20px;width:560px;background:rgba(11,15,34,.94);color:#fff;font-size:21px;line-height:1.45;padding:20px 24px;border-radius:16px;z-index:30;display:none}
+#notes.on{display:block}
+#notes b{color:#9DB0FF;font-size:16px;display:block;margin-bottom:6px}
+.nudge{background:var(--navy);color:#fff;flex-direction:column;align-items:flex-start;padding:0 120px;gap:0}
+.nudge .k{color:#9DB0FF;font-weight:800;font-size:24px}
+.nudge h1{font-size:60px;line-height:1.08;margin:12px 0 44px;text-wrap:balance}
+.nrow{display:flex;gap:30px;width:100%}
+.ncard{flex:1;background:#1F2747;border-radius:24px;padding:30px 32px;opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,1.3,.4,1)}
+.nudge.on .ncard{opacity:1;transform:none}
+.nudge.on .ncard:nth-child(2){transition-delay:.5s}.nudge.on .ncard:nth-child(3){transition-delay:1s}
+.ncard .no{width:52px;height:52px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:24px;font-weight:800;margin-bottom:18px}
+.ncard h3{margin:0 0 6px;font-size:32px}
+.ncard .w{color:#9DB0FF;font-size:19px;font-weight:600;margin-bottom:12px}
+.ncard p{margin:0;font-size:21px;line-height:1.45;color:#C9D1F2}
+.nudge .end{margin-top:44px;font-size:30px;font-weight:800;opacity:0;transition:opacity .6s 1.6s}
+.nudge.on .end{opacity:1}
+.scr{background:var(--land);flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:60px 110px 0}
+.scr .k{color:var(--blue);font-weight:800;font-size:24px}
+.scr h1{font-size:56px;line-height:1.08;margin:10px 0 0;text-wrap:balance}
+.hist{position:absolute;left:0;top:0;width:1600px;height:900px}
+.hcard{position:absolute;width:300px;transform:translateX(-50%);background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 6px 20px rgba(20,26,51,.1);opacity:0;transition:opacity .45s}
+.scr.on .hcard{opacity:1}
+.hcard b{display:block;font-size:21px;margin-bottom:4px}
+.hcard span{font-size:16px;color:var(--soft);line-height:1.35;display:block}
+.hcard .yr{display:inline-block;font-size:14px;font-weight:800;color:var(--blue);margin-bottom:4px}
+.hcard.next{background:var(--blue);color:#fff}.hcard.next span{color:#DCE3FF}.hcard.next .yr{color:#fff}
+.goals{display:flex;gap:40px;width:100%;margin-top:44px}
+.glist{flex:1.4;display:flex;flex-direction:column;gap:16px}
+.g{display:flex;gap:20px;align-items:center;background:#fff;border-radius:20px;padding:20px 24px;box-shadow:0 6px 20px rgba(20,26,51,.08);opacity:0;transform:translateX(-20px);transition:opacity .45s,transform .5s}
+.scr.on .g{opacity:1;transform:none}
+.g .no{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ice);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:22px}
+.g b{display:block;font-size:24px}.g span{font-size:18px;color:var(--soft)}
+.days{flex:1;background:var(--navy);color:#fff;border-radius:24px;padding:28px 30px}
+.days h3{margin:0 0 18px;font-size:26px}
+.d{display:flex;gap:16px;margin-bottom:18px}
+.d i{flex:none;width:16px;height:16px;border-radius:50%;background:#9DB0FF;margin-top:6px}
+.d b{display:block;font-size:17px;color:#9DB0FF}.d span{font-size:19px;color:#E4E8FA}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;margin-top:40px}
+.g4{display:flex;gap:20px;background:#fff;border-radius:22px;padding:26px 28px;box-shadow:0 6px 20px rgba(20,26,51,.08);opacity:0;transform:translateY(16px);transition:opacity .45s,transform .5s}
+.scr.on .g4{opacity:1;transform:none}
+.g4 .no{flex:none;width:54px;height:54px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px}
+.g4 b{display:block;font-size:28px;margin:6px 0 10px}
+.g4 ul{margin:0;padding-left:22px;color:var(--soft);font-size:20px;line-height:1.45}
+.intro{font-size:24px;color:var(--soft);margin-top:12px;max-width:1300px}
+.cols{display:grid;gap:22px;margin-top:30px;width:100%;align-items:stretch}
+.gc{background:#fff;border-radius:22px;padding:26px 28px;box-shadow:0 6px 20px rgba(20,26,51,.08);opacity:0;transform:translateY(16px);transition:opacity .45s,transform .5s}
+.scr.on .gc{opacity:1;transform:none}
+.scr.on .gc:nth-child(2){transition-delay:.25s}.scr.on .gc:nth-child(3){transition-delay:.5s}
+.gc h3{margin:0 0 10px;font-size:27px;line-height:1.15}
+.gc .tg{display:inline-block;font-size:16px;font-weight:800;color:var(--blue);margin-bottom:6px}
+.gc p{margin:0 0 10px;font-size:19px;line-height:1.45;color:var(--soft)}
+.gc ul{margin:0;padding-left:22px;font-size:19px;line-height:1.5;color:var(--soft)}
+.trk{margin-top:12px;padding:12px 14px;background:var(--land);border-radius:14px}
+.trk b{display:block;font-size:17px;color:var(--blue);margin-bottom:2px}
+.trk span{font-size:17px;color:var(--navy)}
+.callout{margin-top:24px;width:100%;background:var(--navy);color:#fff;border-radius:20px;padding:20px 28px;font-size:21px;opacity:0;transition:opacity .5s .8s}
+.scr.on .callout{opacity:1}
+.callout b{color:#9DB0FF}
+.goal1,.goal2,.goal3,.goal4{justify-content:center;padding-top:0;padding-bottom:30px}
+.goal1 .gc p,.goal2 .gc p,.goal3 .gc p,.goal4 .gc p,.goal1 .gc ul,.goal2 .gc ul,.goal3 .gc ul,.goal4 .gc ul{font-size:21px}
+.goal1 .trk span{font-size:19px}
+.gc h3{font-size:29px}
+.overlay.qa{background:var(--navy);color:#fff;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 120px}
+.qa .k{color:#9DB0FF;font-weight:800;font-size:28px}
+.qa h1{font-size:150px;line-height:1;margin:14px 0 26px;letter-spacing:-2px}
+.qa .s{font-size:30px;color:#C9D1F2}
+.qa .qm{position:absolute;right:120px;top:50%;transform:translateY(-50%);width:300px;height:300px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:190px;font-weight:800;color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="home">
+    <h1>Applicant X’s Route to BEA</h1>
+    <p>BEA Elections</p>
+    <div class="btns">
+      <button id="goI"><span>Press 1 · IVP</span>Applicant X made it in. Now let’s make sure she stays.</button>
+      <button id="goR"><span>Press 2 · VP of Recruitment</span>Applicant X’s route to BEA</button>
+    </div>
+    <div class="help">→ or click: next · ←: back · N: speaker notes · F: full screen · Esc: this menu</div>
+  </div>
+  <div class="world" id="wI"></div>
+  <div class="world" id="wR"></div>
+  <div id="notes"><b>Speaker notes</b><span id="ntext"></span></div>
+</div>
+
+<script>
+{
+const MAYA_SVG = '<svg viewBox="0 0 64 96"><ellipse cx="32" cy="92" rx="18" ry="4" fill="#141A33" opacity=".2"/><rect x="24" y="74" width="7" height="16" rx="3" fill="#141A33"/><rect x="33" y="74" width="7" height="16" rx="3" fill="#141A33"/><path d="M14 56c0-10 8-16 18-16s18 6 18 16v20H14z" fill="#2F4BE0"/><circle cx="32" cy="26" r="14" fill="#C68B59"/><path d="M17 26c0-10 6-15 15-15s15 5 15 15c-4-5-9-7-15-7s-11 2-15 7z" fill="#2B1B14"/><circle cx="32" cy="9" r="7" fill="#2B1B14"/><circle cx="27" cy="28" r="1.8" fill="#2B1B14"/><circle cx="37" cy="28" r="1.8" fill="#2B1B14"/><path d="M28 33q4 3 8 0" stroke="#2B1B14" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+const IC = {
+  warn:'<svg class="ic-warn" viewBox="0 0 24 24"><path d="M12 3 2 21h20z" fill="#fff"/><path d="M12 10v5M12 18v.5" stroke="#C2610C" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  fix:'<svg class="ic-fix" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="m7 12.5 3.2 3.2L17 9" stroke="#17925A" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+  pin:'<svg viewBox="0 0 24 24"><path d="M12 22s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
+  alert:'<svg viewBox="0 0 24 24"><path d="M12 3 2 21h20z" fill="currentColor"/><path d="M12 10v5M12 18v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7.5a4.4 4.4 0 0 1 8 2.4c0 5.7-8 10.6-8 10.6z"/></svg>',
+  flag:'<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/></svg>'
+};
+const esc = s => String(s);
+
+/* ---------------- ROUTES ---------------- */
+const R = {
+  key:'R', el:'wR', title:{k:'BEA elections · VP of Recruitment', h:'Applicant X’s route to BEA'},
+  nodes:{start:[170,610],tabling:[440,520],apply:[690,330],interview:[950,470],decision:[1200,300],bea:[1440,190]},
+  labels:{start:['Econ dept',150,664],tabling:['Info session',440,574],apply:['Application',585,318],interview:['Interviews',950,524],decision:['Deliberations',1310,318]},
+  stand:{bea:[1375,220]},segs:{s0:['start','tabling'],s1:['tabling','apply'],s2:['apply','interview'],s3:['interview','decision'],s4:['decision','bea']},
+  probs:{A:{segs:['s0'],at:[400,662],warn:'Looks niche from outside',fix:'Joint info sessions'},
+         B:{segs:['s1'],at:[700,480],warn:'Missed the info session',fix:'Recaps + attendance counts'},
+         C:{segs:['s3'],at:[1150,470],warn:'Delibs could be faster',fix:'One structured rubric'}},
+  steps:[
+    {screen:'title',maya:'start',n:'Hi everyone, I’m running for VP of Recruitment. Before anything else, I want you to meet someone.'},
+    {screen:'match',maya:'start',n:'This is Applicant X. First-year econ major, obsessed with why people make weird decisions. Sound familiar? That’s literally us. She’s a perfect match for BEA… almost.'},
+    {route:true,maya:'start',icon:'pin',cap:['The route','Applicant X → BEA','Info session, application, interviews, deliberations, then new member development.'],n:'Here’s the route into BEA: info sessions and case prep, the application, interviews, deliberations, and then new member development.'},
+    {route:true,maya:'start',p:{A:'warn',B:'warn',C:'warn'},tone:'red',icon:'alert',cap:['Pre-mortem','What could slow Applicant X down?','Three spots on the route we can make smoother.'],n:'Now a quick pre-mortem: what could slow her down on the way? One: behavioral econ can look niche from the outside. Two: if she misses the info session, the details might not reach her. Three: on our side, deliberations could be faster.'},
+    {route:true,maya:'tabling',p:{A:'fix',B:'warn',C:'warn'},tone:'green',icon:'check',cap:['Rerouting · 1 of 3','Advertise with other clubs','Joint info sessions with clubs we’re already part of, like UEA, to reach students who think BEA is too niche.'],n:'So, rerouting. First: advertise with other clubs. Many of us are already in clubs like UEA. Let’s run joint info sessions with them, and reach students who think behavioral econ is too niche.'},
+    {route:true,maya:'apply',p:{A:'fix',B:'fix',C:'warn'},tone:'green',icon:'check',cap:['Rerouting · 2 of 3','Share it, and make showing up count','Send recaps after every info session and case workshop, and add attendance to the application form.'],n:'Second: send recaps after every info session and case workshop, so the information reaches everyone. And we add attendance to the application form, so showing up actually counts.'},
+    {route:true,maya:'decision',p:{A:'fix',B:'fix',C:'fix'},tone:'green',icon:'check',cap:['Rerouting · 3 of 3','A structured rubric for interviews and delibs','Clear criteria for every round, so decisions are fair, focused and faster.'],n:'Third: a structured rubric for interviews and deliberations. New members told me they want BEA to feel more focused. Clear criteria make our decisions fairer, and save us hours in delibs.'},
+    {route:true,maya:'bea',p:{A:'fix',B:'fix',C:'fix'},banner:'You have arrived · Welcome to BEA',tone:'green',icon:'flag',cap:['Arrived','Welcome to BEA','Next: new member development.'],n:'And she arrives at BEA.'},
+    {screen:'match',done:true,maya:'bea',n:'And here’s the thing: Applicant X was me. A first-year econ major, trying to find my way into BEA. That’s the match I want for every applicant.'},
+    {screen:'histo',maya:'bea',n:'Since then, my route kept going, and almost every stop is recruitment practice. I founded Nritya Jyoti and built a Kathak program from zero. At NAZ Foundation I ran 20+ structured interviews. I published research on how people make risky decisions. In BEA, I started on research, worked on marketing, and now I’m in consulting on the Microsoft and Embed projects. And this summer at India’s Ministry of Cooperation, I reviewed a registration process and found its gaps. Recruitment is a registration process. Next stop: VP of Recruitment.'},
+    {screen:'goal1',maya:'bea',n:'Once people join, here’s what I want to build. Goal one: a structured NMD, so new members always know what’s next. A new buddy every week, across divisions. A new skill in your division every two to three weeks. And Expert 10: a ten-minute coffee chat where you pitch yourself to an exec member, senior member or alum and get honest feedback, once early and once at the end, so you can see how much you’ve grown.'},
+    {screen:'goal2',maya:'bea',n:'Goal two: BEA, updated every semester. In week one, every new member fills out an expectations form. I turn the answers into a plan for exec, so NMD fits this class instead of repeating last semester. At the end, a follow-up form closes the loop. And writing a goal down makes people more likely to follow through: it’s a commitment device.'},
+    {screen:'goal3',maya:'bea',n:'Goal three: bootcamps for consulting and research. Product already has the PM bootcamp, so the other two divisions should too. A consulting bootcamp, built with the EVP, on frameworks, market sizing, client slides and client communication, ending in a mock case. And a research bootcamp, built with VP Research, on reading papers, R, survey and experiment design, and writing, ending in a mini research proposal.'},
+    {screen:'goal4',maya:'bea',n:'And goal four: BE Camp at the end of the semester. We look at real nudges, like organ donation defaults and automatic retirement enrollment. Then mixed teams pick a campus problem, design a nudge, and pitch it to exec or a guest judge.'},
+    {screen:'nudge',maya:'bea',n:'One last thing. Quick confession: you were nudged three times in this speech. One: you met one person, Applicant X, not a statistic. That’s the identifiable victim effect. Two: I framed everything as what we could miss. That’s loss aversion. And three: the peak-end rule. You’ll remember this speech by its best moment and how it ends. So here’s my ending: recruitment is behavioral economics, and I’d love to use it as your VP of Recruitment. Happy to take questions.'},
+    {screen:'qa',maya:'bea',n:'Thank you! Happy to take any questions.'}
+  ]
+};
+
+/* ---------------- BUILD ---------------- */
+function blocks(){
+  let s='';let k=0;
+  for(let y=0;y<760;y+=124)for(let x=-20;x<1600;x+=172){k++;const park=(k*7)%11===0;s+=`<rect x="${x+14}" y="${y+14}" width="144" height="96" rx="12" fill="${park?'#D6ECDD':'#E5E9F1'}"/>`;}
+  return s;
+}
+function build(rt){
+  const w=document.getElementById(rt.el);
+  let svg=`<svg class="map" viewBox="0 0 1600 760">${blocks()}`;
+  for(const [id,[a,b]] of Object.entries(rt.segs)){const [x1,y1]=rt.nodes[a],[x2,y2]=rt.nodes[b];svg+=`<line class="road-case" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;}
+  for(const [id,[a,b]] of Object.entries(rt.segs)){const [x1,y1]=rt.nodes[a],[x2,y2]=rt.nodes[b];svg+=`<line class="road" data-seg="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;}
+  if(rt.regions){
+    for(const [id,name,x,y,col] of rt.regions){svg+=`<rect x="${x}" y="${y}" width="400" height="250" rx="28" fill="${col}" stroke="#fff" stroke-width="6"/><text x="${x+28}" y="${y+48}" font-size="28" font-weight="800" fill="#141A33" font-family="Plus Jakarta Sans,Arial,sans-serif">${name}</text>`;}
+    svg+=`<g id="plaza"><circle cx="800" cy="410" r="96" fill="#fff" stroke="#B9C0D4" stroke-width="6"/></g>`;
+  } else {
+    for(const [id,[x,y]] of Object.entries(rt.nodes)){ if(id==='bea')continue; svg+=`<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#141A33" stroke-width="6"/>`;}
+    const [bx,by]=rt.nodes.bea;
+    svg+=`<g transform="translate(${bx-48},${by-120})"><path d="M48 118s40-40 40-70a40 40 0 1 0-80 0c0 30 40 70 40 70z" fill="#2F4BE0" stroke="#fff" stroke-width="6"/><text x="48" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif">BEA</text></g>`;
+  }
+  svg+='</svg>';
+  let html=svg;
+  if(rt.regions)html+=`<div class="lbl" id="plazaL" style="left:800px;top:296px"></div>`;
+  if(rt.labels)for(const [t,x,y] of Object.values(rt.labels))html+=`<div class="lbl" style="left:${x}px;top:${y}px">${esc(t)}</div>`;
+  if(!rt.regions){const [bx,by]=rt.nodes.bea;html+=`<div class="lbl" style="left:${bx+62}px;top:${by+18}px">NMD</div>`;}
+  for(const [id,p] of Object.entries(rt.probs))html+=`<div class="pill" data-prob="${id}" style="left:${p.at[0]}px;top:${p.at[1]}px">${IC.warn}${IC.fix}<span></span></div>`;
+  html+=`<div class="banner"></div>`;
+  html+=`<div class="maya"><div class="tag">Applicant X</div>${MAYA_SVG}</div>`;
+  html+=`<div class="cap"><div class="num"></div><div class="txt"><div class="k"></div><div class="t"></div><div class="b"></div></div><div class="dots">${rt.steps.map(()=>'<i></i>').join('')}</div></div>`;
+  html+=`<div class="overlay title"><div class="ring">${MAYA_SVG.replace('<svg','<svg width="110" height="165"')}</div><div class="k">${rt.title.k}</div><h1>${rt.title.h}</h1><div class="go">→ or click: next · ← back · N notes · F full screen · Esc restart</div></div>`;
+  if(rt.key==='R'){
+    html+=`<div class="overlay dim match"><div class="cards">
+      <div class="card"><div class="hd" style="background:#DCE3FF">${MAYA_SVG.replace('<svg','<svg width="100" height="150"')}</div><div class="bd"><h2>Applicant X</h2><div class="sub">1st year · Econ major</div><div class="q"><b>Into</b>Why people make weird decisions</div><div class="q"><b>Looking for</b>A club that gets it</div></div></div>
+      <div class="heart">${IC.heart}</div>
+      <div class="card"><div class="hd" style="background:#2F4BE0"><svg width="200" height="110" viewBox="0 0 200 110"><text x="100" y="80" text-anchor="middle" font-size="80" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif">BEA</text></svg></div><div class="bd"><h2>BEA</h2><div class="sub">Behavioral Economics Association</div><div class="q"><b>Into</b>Why people make weird decisions</div><div class="q"><b>Looking for</b>Curious people from any major</div></div></div>
+    </div><div class="mtxt"></div></div>`;
+    html+=`<div class="overlay scr histo"><div class="k">Applicant X was me</div><h1>Here’s where my route went next.</h1><svg class="hist" viewBox="0 0 1600 900"><path d="M170 330 H1250 A155 155 0 0 1 1250 640 H500" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round"/><path d="M170 330 H1250 A155 155 0 0 1 1250 640 H500" fill="none" stroke="#2F4BE0" stroke-width="13" stroke-linecap="round"/><line x1="500" y1="640" x2="180" y2="640" stroke="#2F4BE0" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 24"/><circle cx="170" cy="330" r="16" fill="#fff" stroke="#141A33" stroke-width="6"/><circle cx="500" cy="330" r="16" fill="#fff" stroke="#141A33" stroke-width="6"/><circle cx="830" cy="330" r="16" fill="#fff" stroke="#141A33" stroke-width="6"/><circle cx="1160" cy="330" r="16" fill="#fff" stroke="#141A33" stroke-width="6"/><circle cx="1160" cy="640" r="16" fill="#fff" stroke="#141A33" stroke-width="6"/><circle cx="830" cy="640" r="16" fill="#fff" stroke="#141A33" stroke-width="6"/><circle cx="500" cy="640" r="16" fill="#fff" stroke="#141A33" stroke-width="6"/><g transform="translate(130,536)"><path d="M40 100s34-34 34-60a34 34 0 1 0-68 0c0 26 34 60 34 60z" fill="#2F4BE0" stroke="#fff" stroke-width="6"/><path d="M28 22v36M28 22h22l-5 8 5 8H28" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round"/></g></svg><div class="hcard" style="left:170px;top:360px;transition-delay:0.0s"><div class="yr">2023 · Founder</div><b>Nritya Jyoti</b><span>Built a Kathak program for under-resourced girls from zero, endorsed by the Haryana State Council for Child Welfare.</span></div><div class="hcard" style="left:500px;top:360px;transition-delay:0.3s"><div class="yr">2024 · Research intern</div><b>NAZ Foundation</b><span>Ran 20+ structured interviews, so I know how to keep interviews fair and consistent.</span></div><div class="hcard" style="left:830px;top:360px;transition-delay:0.6s"><div class="yr">2024 · Published researcher</div><b>Risk-taking study</b><span>Used game-based experiments to study decisions, published in the International Journal of Scientific Research.</span></div><div class="hcard" style="left:1160px;top:360px;transition-delay:0.9s"><div class="yr">Sept 2025 · BEA</div><b>Research team</b><span>Tax diffusion and doughnut economics, contributing to 5+ association papers.</span></div><div class="hcard" style="left:1160px;top:670px;transition-delay:1.2s"><div class="yr">BEA and UEA</div><b>Marketing, twice</b><span>On BEA’s marketing committee, and now UEA Marketing Officer running its website and merch.</span></div><div class="hcard" style="left:830px;top:670px;transition-delay:1.5s"><div class="yr">Summer 2026</div><b>Ministry of Cooperation</b><span>Led a review of a registration process and found its gaps. Recruitment is a registration process.</span></div><div class="hcard" style="left:500px;top:670px;transition-delay:1.8s"><div class="yr">Fall 2026 · BEA</div><b>Consulting</b><span>Working on the Microsoft and Embed projects, so I know what consulting offers applicants.</span></div><div class="hcard next" style="left:170px;top:670px;transition-delay:2.1s"><div class="yr">Next stop</div><b>VP of Recruitment</b><span>Bring in the next Applicant X.</span></div></div><div class="overlay scr goal1"><div class="k">Goal 1 of 4</div><h1>A structured NMD</h1><div class="intro">Give NMD a clear rhythm so new members always know what’s next.</div><div class="cols" style="grid-template-columns:1fr 1.35fr 1fr"><div class="gc"><h3>Rotating buddies every week</h3><p>Each week a new member is paired with a different person, across divisions.</p><p>By the end of NMD they know a large part of the club, not just their own team.</p></div><div class="gc"><h3>A new skill every 2–3 weeks</h3><p>Within their division. For example:</p><div class="trk"><b>Research</b><span>Reading a paper quickly → basics of R → designing a small experiment</span></div><div class="trk"><b>Consulting</b><span>Case frameworks → market sizing → building a client slide</span></div><div class="trk"><b>Product</b><span>User interviews → writing a product spec → a simple prototype</span></div></div><div class="gc"><h3>“Expert 10”</h3><p>A 10-minute coffee chat with an exec member, senior member or alum. The new member pitches themselves and gets honest feedback.</p><p>Once early and once at the end of NMD, so they can see how much they’ve improved.</p></div></div></div><div class="overlay scr goal2"><div class="k">Goal 2 of 4</div><h1>BEA, updated every semester</h1><div class="cols" style="grid-template-columns:1fr 1fr 1fr"><div class="gc"><div class="tg">Week 1</div><h3>An expectations form for every new member</h3><ul><li>What do they want to learn?</li><li>What are their goals?</li><li>What skills do they already have?</li></ul></div><div class="gc"><div class="tg">Then</div><h3>A plan for this class</h3><p>I turn the answers into a short plan for exec, so NMD and events fit this class instead of repeating last semester.</p></div><div class="gc"><div class="tg">End of semester</div><h3>A follow-up form</h3><p>Did BEA meet their expectations? That closes the loop and improves the next semester.</p></div></div><div class="callout"><b>The behavioral econ angle:</b> writing a goal down makes people more likely to follow through. The form is also a commitment device.</div></div><div class="overlay scr goal3"><div class="k">Goal 3 of 4</div><h1>Bootcamps for consulting and research</h1><div class="intro">Product already has a PM bootcamp, so Consulting and Research should get one too.</div><div class="cols" style="grid-template-columns:1fr 1fr"><div class="gc"><div class="tg">Consulting · run with the EVP</div><h3>Consulting bootcamp</h3><p>3–4 sessions:</p><ul><li>Case frameworks</li><li>Market sizing</li><li>Building client slides</li><li>Communicating with clients</li></ul><p style="margin-top:12px">Ends with a mock case, where new members present and get real feedback.</p></div><div class="gc"><div class="tg">Research · run with VP Research</div><h3>Research bootcamp</h3><p>3–4 sessions:</p><ul><li>Reading papers quickly and doing a lit review</li><li>Data analysis basics in R</li><li>Designing a survey or experiment</li><li>Writing up findings</li></ul><p style="margin-top:12px">Ends with a mini research proposal, pitched for feedback.</p></div></div></div><div class="overlay scr goal4"><div class="k">Goal 4 of 4</div><h1>BE Camp, at the end of the semester</h1><div class="intro">A half-day where members see behavioral econ working in the real world. It brings everyone together and ends the semester on a high.</div><div class="cols" style="grid-template-columns:1fr 1.15fr 1fr"><div class="gc"><div class="tg">Part 1</div><h3>Real examples</h3><p>Short talks on famous nudges, like:</p><ul><li>Organ donation rates when people are signed up by default</li><li>Retirement plans that automatically enroll employees</li><li>Tax letters that say “most people in your area have already paid”</li></ul></div><div class="gc"><div class="tg">Part 2</div><h3>The challenge</h3><p>Mixed teams, one person from each division, pick a real campus problem, like dining hall food waste or low event turnout, and design a nudge to fix it.</p><ul><li>Research brings the evidence.</li><li>Consulting builds the recommendation.</li><li>Product designs the solution.</li></ul></div><div class="gc"><div class="tg">Part 3</div><h3>The pitch</h3><p>Teams pitch to exec or a guest judge, followed by awards and food.</p><p><b style="color:var(--navy)">Optional:</b> invite a guest speaker who works in behavioral science.</p></div></div></div>`;
+    html+=`<div class="overlay nudge"><div class="k">Quick confession</div><h1>You were nudged three times in this speech.</h1><div class="nrow">
+      <div class="ncard"><div class="no">1</div><h3>Identifiable victim effect</h3><div class="w">Meeting Applicant X</div><p>You met one person, not a statistic. One story moves people more than numbers do.</p></div>
+      <div class="ncard"><div class="no">2</div><h3>Loss aversion</h3><div class="w">The pre-mortem</div><p>I framed it as what we could miss. People weigh what they might miss more than what they gain.</p></div>
+      <div class="ncard"><div class="no">3</div><h3>Peak-end rule</h3><div class="w">Right now</div><p>You’ll remember this speech by its best moment and how it ends. This is the ending.</p></div>
+    </div><div class="end">Recruitment is behavioral economics. Let’s use it.</div></div>`;
+    html+=`<div class="overlay qa"><div class="qm">?</div><div class="k">Thank you</div><h1>Questions?</h1><div class="s">VP of Recruitment · BEA elections</div></div>`;
+  } else {
+    html+=`<div class="overlay dim profile"><div class="cards">
+      <div class="card"><div class="hd" style="background:#DCE3FF">${MAYA_SVG.replace('<svg','<svg width="100" height="150"')}</div><div class="bd"><h2>Applicant X</h2><div class="sub">Research division · member since Spring 2027</div><div class="q"><b>Looking for</b><s>A club</s> <span class="found">Found it.</span></div><div class="q"><b>Friends in</b>Research, Consulting, Product</div></div></div>
+      <div class="mtxt" style="text-align:left;max-width:560px">Let’s make BEA a club Applicant X wants to come back to.</div>
+    </div></div>`;
+    // crowd dots
+    const cols={research:'#2F4BE0',consulting:'#E07B1F',product:'#7A5AF8'};
+    const crowd=[];let k=0;
+    for(const reg of ['research','consulting','product']){const [cx,cy]=rt.nodes[reg];
+      for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.4;const home=[cx+Math.cos(a)*120,cy+20+Math.sin(a)*62];
+        const pa=(k/18)*Math.PI*2;const plaza=[800+Math.cos(pa)*72,418+Math.sin(pa)*60];
+        const ra=(k/18)*Math.PI*2;const retreat=(k%3!==2)?[1290+Math.cos(ra)*130,610+Math.sin(ra)*60]:plaza;
+        const moves=i<4;
+        crowd.push({col:cols[reg],home,plaza:moves?plaza:home,retreat:moves?retreat:home});k++;}
+    }
+    rt.crowd=crowd;
+    html+=crowd.map((c,i)=>`<div class="dot" data-i="${i}" style="background:${c.col}"></div>`).join('');
+  }
+  w.innerHTML=html;
+  for(const [id,p] of Object.entries(rt.probs))w.querySelector(`[data-prob="${id}"] span`).textContent=p.warn;
+}
+build(R);
+
+/* ---------------- ENGINE ---------------- */
+const stage=document.getElementById('stage');
+const home=document.getElementById('home');
+const notes=document.getElementById('notes');
+let cur=null,step=0,mayaAt=null,anim=null;
+
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+function placeAvatar(w,[x,y]){w.querySelector('.maya').style.transform=`translate(${x-32}px,${y-92}px)`;}
+function path(rt,a,b){
+  if(a===b)return[a];
+  const q=[[a]],seen=new Set([a]);
+  while(q.length){const p=q.shift();const last=p[p.length-1];
+    for(const [x,y] of Object.values(rt.segs)){const nx=x===last?y:y===last?x:null;if(nx&&!seen.has(nx)){if(nx===b)return[...p,nx];seen.add(nx);q.push([...p,nx]);}}}
+  return[a,b];
+}
+function walk(rt,from,to){
+  const w=document.getElementById(rt.el);const m=w.querySelector('.maya');
+  if(anim)cancelAnimationFrame(anim);
+  const pts=path(rt,from,to).map(n=>(rt.stand&&rt.stand[n]&&n===to)?rt.stand[n]:rt.nodes[n]);
+  if(pts.length<2){placeAvatar(w,(rt.stand&&rt.stand[to])||rt.nodes[to]);return;}
+  let i=0,t0=null;m.classList.add('walk');
+  const seg=()=>{const [a,b]=[pts[i],pts[i+1]];return{a,b,d:Math.hypot(b[0]-a[0],b[1]-a[1])}};
+  let S=seg();
+  const tick=ts=>{if(t0===null)t0=ts;const k=Math.min(1,(ts-t0)/(S.d/0.42));
+    placeAvatar(w,[S.a[0]+(S.b[0]-S.a[0])*k,S.a[1]+(S.b[1]-S.a[1])*k]);
+    if(k>=1){i++;if(i>=pts.length-1){m.classList.remove('walk');anim=null;return;}S=seg();t0=ts;}
+    anim=requestAnimationFrame(tick);};
+  anim=requestAnimationFrame(tick);
+}
+function render(animate){
+  const rt=cur,w=document.getElementById(rt.el),st=rt.steps[step];
+  // roads
+  const probState=st.p||{};
+  w.querySelectorAll('.road').forEach(el=>{
+    const id=el.dataset.seg;let c=st.route?'blue':'';
+    for(const [pid,p] of Object.entries(rt.probs))if(p.segs.includes(id)&&probState[pid])c=probState[pid]==='warn'?'red':'green';
+    el.setAttribute('class','road '+c+(rt.unbuilt&&c!=='green'?' dash':''));
+  });
+  w.querySelectorAll('.pill').forEach(el=>{const s=probState[el.dataset.prob];el.className='pill '+(s||'');el.querySelector('span').textContent=s==='fix'?rt.probs[el.dataset.prob].fix:rt.probs[el.dataset.prob].warn;});
+  // plaza
+  if(rt.key==='I'){
+    const pc=w.querySelector('#plaza circle'),pl=w.querySelector('#plazaL');
+    const b=probState.B;
+    pc.setAttribute('stroke',b==='warn'?'#D93A3F':b==='fix'||probState.A==='fix'?'#17925A':'#B9C0D4');
+    pc.setAttribute('fill',b==='fix'?'#E1F4EA':'#fff');
+    pl.textContent=b==='fix'?'Monthly social · all divisions':b==='warn'?'The plaza · when’s the next social?':probState.A==='fix'?'Mixer · all three divisions':'The plaza · empty for now';
+    w.querySelectorAll('.dot').forEach(d=>{const c=rt.crowd[+d.dataset.i];const p=c[st.crowd||'home'];d.style.transitionDelay=animate?(+d.dataset.i*45)+'ms':'0ms';d.style.transitionDuration=animate?'1.4s':'0s';d.style.transform=`translate(${p[0]-11}px,${p[1]-11}px)`;});
+  }
+  // maya
+  if(animate&&mayaAt&&mayaAt!==st.maya)walk(rt,mayaAt,st.maya);else{if(anim){cancelAnimationFrame(anim);anim=null;}placeAvatar(w,(rt.stand&&rt.stand[st.maya])||rt.nodes[st.maya]);w.querySelector('.maya').classList.remove('walk');}
+  mayaAt=st.maya;
+  // caption
+  const cap=w.querySelector('.cap');
+  if(st.cap){cap.style.display='flex';cap.className='cap '+(st.tone||'');cap.querySelector('.k').textContent=st.cap[0];cap.querySelector('.t').textContent=st.cap[1];cap.querySelector('.b').textContent=st.cap[2];cap.querySelector('.num').innerHTML=IC[st.icon]||'';}
+  else cap.style.display='none';
+  cap.querySelectorAll('.dots i').forEach((d,i)=>d.className=i<=step?'on':'');
+  const bn=w.querySelector('.banner');bn.textContent=st.banner||'';bn.classList.toggle('on',!!st.banner);
+  // overlays
+  w.querySelector('.title').classList.toggle('on',st.screen==='title');
+  const mt=w.querySelector('.match');
+  if(mt){mt.classList.toggle('on',st.screen==='match');mt.classList.toggle('full',!!st.done);
+    mt.querySelector('.mtxt').innerHTML=st.done?'It’s a match.<small>That was my route to BEA.</small>':'It’s a match… almost.';}
+  for(const c of ['histo','goal1','goal2','goal3','goal4']){const o=w.querySelector('.'+c);if(o)o.classList.toggle('on',st.screen===c);}
+  {const q=w.querySelector('.qa');if(q)q.classList.toggle('on',st.screen==='qa');}
+  const nd=w.querySelector('.nudge');if(nd)nd.classList.toggle('on',st.screen==='nudge');
+  const pf=w.querySelector('.profile');if(pf)pf.classList.toggle('on',st.screen==='profile');
+  document.getElementById('ntext').textContent=`(${step+1}/${rt.steps.length}) `+st.n;
+}
+function open(rt){
+  cur=rt;step=0;mayaAt=null;home.style.display='none';
+  document.querySelectorAll('.world').forEach(w=>w.classList.toggle('on',w.id===rt.el));
+  render(false);
+}
+function menu(){open(R);}
+function next(){if(!cur)return;if(step<cur.steps.length-1){step++;render(true);}}
+function prev(){if(!cur)return;if(step>0){step--;render(false);}}
+function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{});}catch(e){}}
+
+open(R);
+stage.addEventListener('click',()=>next());
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev();}
+  else if(k==='Escape')menu();
+  else if(k==='n'||k==='N')notes.classList.toggle('on');
+  else if(k==='f'||k==='F')fs();
+});
+}
+</script>
+</body>
+</html>
